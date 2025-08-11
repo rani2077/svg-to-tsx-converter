@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVG to Next.js Component Converter</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- JSZip CDN for creating zip files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- FileSaver.js CDN for saving files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        /* 기본 글꼴 설정 */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* 드래그 오버 시 영역 강조 */
+        .drop-area.highlight {
+            border-color: #3b82f6;
+            /* Blue-500 */
+            background-color: #eff6ff;
+            /* Blue-50 */
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-2xl text-center border border-gray-200">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">SVG to Next.js 컴포넌트 변환기</h1>
+        <p class="text-gray-600 mb-8">
+            여기에 SVG 파일을 <span class="font-semibold text-blue-600">끌어다 놓거나</span> 클릭하여 업로드하세요.
+        </p>
+
+        <!-- 파일 드롭 영역 -->
+        <div id="drop-area"
+            class="border-2 border-dashed border-gray-300 rounded-xl p-12 mb-6 flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 transition-colors duration-200 gap-6">
+            <input type="file" id="file-input" multiple accept=".svg" class="hidden">
+            <svg height="80px" width="80px" version="1.1" id="_x32_" xmlns="http://www.w3.org/2000/svg"
+                xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" xml:space="preserve" fill="#000000">
+
+                <g id="SVGRepo_bgCarrier" stroke-width="0" />
+
+                <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" />
+
+                <g id="SVGRepo_iconCarrier">
+                    <style type="text/css">
+                        .st0 {
+                            fill: #000000;
+                        }
+                    </style>
+                    <g>
+                        <path class="st0"
+                            d="M378.409,0H208.294h-13.176l-9.314,9.315L57.017,138.101l-9.314,9.315v13.176v265.513 c0,47.36,38.528,85.896,85.895,85.896h244.811c47.361,0,85.888-38.535,85.888-85.896V85.896C464.297,38.528,425.77,0,378.409,0z M432.493,426.104c0,29.877-24.214,54.091-54.084,54.091H133.598c-29.877,0-54.091-24.214-54.091-54.091V160.592h83.717 c24.884,0,45.07-20.179,45.07-45.071V31.804h170.114c29.87,0,54.084,24.214,54.084,54.091V426.104z" />
+                        <path class="st0"
+                            d="M180.296,296.668l-4.846-0.67c-10.63-1.487-14.265-4.978-14.265-10.104c0-5.78,4.309-9.817,12.383-9.817 c5.653,0,11.305,1.62,15.745,3.764c1.886,0.942,3.903,1.487,5.789,1.487c4.845,0,8.612-3.63,8.612-8.616 c0-3.226-1.481-5.921-4.71-7.939c-5.384-3.372-15.476-6.06-25.572-6.06c-19.781,0-32.436,11.171-32.436,27.998 c0,16.15,10.232,24.898,28.938,27.454l4.846,0.67c10.903,1.48,14.129,4.846,14.129,10.229c0,6.326-5.247,10.766-14.939,10.766 c-6.727,0-12.111-1.745-19.645-5.921c-1.616-0.942-3.634-1.62-5.788-1.62c-5.115,0-8.885,3.91-8.885,8.756 c0,3.226,1.616,6.326,4.713,8.344c6.054,3.764,15.878,7.8,28.798,7.8c23.823,0,35.934-12.24,35.934-28.795 C209.097,307.84,199.273,299.356,180.296,296.668z" />
+                        <path class="st0"
+                            d="M281.108,259.382c-4.577,0-7.939,2.43-9.556,7.674l-16.69,54.51h-0.402l-17.634-54.51 c-1.745-5.244-4.978-7.674-9.551-7.674c-5.653,0-9.692,4.176-9.692,9.287c0,1.347,0.269,2.834,0.67,4.175l23.286,68.104 c2.96,8.477,6.727,11.57,12.652,11.57c5.785,0,9.555-3.093,12.516-11.57l23.282-68.104c0.406-1.341,0.674-2.828,0.674-4.175 C290.664,263.558,286.76,259.382,281.108,259.382z" />
+                        <path class="st0"
+                            d="M364.556,300.836h-18.841c-5.114,0-8.344,3.1-8.344,7.806c0,4.713,3.23,7.814,8.344,7.814h6.193 c0.538,0,0.803,0.258,0.803,0.803c0,3.505-0.265,6.598-1.075,9.014c-1.882,5.796-7.67,9.426-14.669,9.426 c-7.943,0-12.921-3.903-14.939-10.096c-1.075-3.365-1.48-7.8-1.48-19.648c0-11.842,0.405-16.15,1.48-19.516 c2.018-6.325,6.867-10.228,14.67-10.228c5.924,0,10.362,1.885,13.859,6.724c2.695,3.777,5.387,4.852,8.749,4.852 c4.981,0,9.021-3.638,9.021-8.888c0-2.151-0.674-4.035-1.752-5.921c-4.842-8.204-15.071-14.264-29.877-14.264 c-16.287,0-28.935,7.408-33.644,22.204c-2.022,6.466-2.559,11.576-2.559,25.038c0,13.454,0.538,18.573,2.559,25.031 c4.709,14.802,17.357,22.204,33.644,22.204c16.286,0,28.668-8.204,33.374-22.881c1.617-5.111,2.29-12.645,2.29-20.716v-0.95 C372.362,303.664,369.538,300.836,364.556,300.836z" />
+                    </g>
+                </g>
+
+            </svg>
+            <p class="text-gray-500">SVG 파일을 끌어다 놓거나 클릭하여 선택</p>
+        </div>
+
+        <!-- 변환된 파일 목록 -->
+        <div id="file-list" class="space-y-3 mb-6 text-left">
+            <!-- 변환된 파일들이 여기에 동적으로 추가됩니다 -->
+        </div>
+
+        <!-- 버튼 컨테이너 -->
+        <div class="flex justify-center space-x-4">
+            <!-- 일괄 다운로드 버튼 -->
+            <button id="download-all-btn"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 opacity-50 cursor-not-allowed"
+                disabled>
+                모든 컴포넌트 다운로드 (.zip)
+            </button>
+            <!-- 리스트 초기화 버튼 -->
+            <button id="clear-list-btn"
+                class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 opacity-50 cursor-not-allowed"
+                disabled>
+                리스트 초기화
+            </button>
+        </div>
+
+        <!-- 메시지 박스 -->
+        <div id="message-box" class="mt-4 p-3 rounded-lg text-sm hidden" role="alert"></div>
+    </div>
+
+    <script>
+        // DOM 요소 가져오기
+        const dropArea = document.getElementById('drop-area');
+        const fileInput = document.getElementById('file-input');
+        const fileList = document.getElementById('file-list');
+        const downloadAllBtn = document.getElementById('download-all-btn');
+        const clearListBtn = document.getElementById('clear-list-btn');
+        const messageBox = document.getElementById('message-box');
+
+        // 변환된 파일 데이터를 저장할 배열
+        const convertedFiles = [];
+
+        // 파일명(원본)을 PascalCase 컴포넌트 이름으로 변환하는 함수
+        function toPascalCase(filename) {
+            // .svg 확장자 제거 (대소문자 무시)
+            let name = filename.replace(/\.svg$/i, '');
+            // kebab-case를 camelCase로 변환 (예: kebab-case -> kebabCase)
+            name = name.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+            // 첫 글자를 대문자로 변환 (예: kebabCase -> KebabCase)
+            return name.charAt(0).toUpperCase() + name.slice(1);
+        }
+
+        // SVG 콘텐츠를 React 컴포넌트 문자열로 변환하는 함수
+        function convertSvgToReactComponent(svgFileName, svgContent) {
+            const componentName = toPascalCase(svgFileName);
+
+            // <svg ...> 태그 전체와 내부 콘텐츠를 추출
+            const svgTagMatch = svgContent.match(/<svg([^>]*)>([\s\S]*)<\/svg>/i);
+            if (!svgTagMatch) {
+                throw new Error("Invalid SVG content: Could not find root <svg> tag.");
+            }
+            const svgAttrsString = svgTagMatch[1]; // <svg> 태그의 속성 문자열
+            let innerSvgHtml = svgTagMatch[2].trim(); // SVG 내부 콘텐츠
+
+            // 원본 SVG의 width, height, viewBox, fill 값 추출 (기본값 설정)
+            let originalWidth = '20';
+            let originalHeight = '20';
+            let originalViewBox = '0 0 20 20'; // 사용자 템플릿의 기본 viewBox
+            let originalFill = 'none'; // 사용자 템플릿의 기본 fill
+
+            // width 속성 추출 및 숫자 값 검증
+            const widthMatch = svgAttrsString.match(/width="([^"]*)"/i);
+            if (widthMatch && !isNaN(parseFloat(widthMatch[1]))) {
+                originalWidth = widthMatch[1];
+            }
+            // height 속성 추출 및 숫자 값 검증
+            const heightMatch = svgAttrsString.match(/height="([^"]*)"/i);
+            if (heightMatch && !isNaN(parseFloat(heightMatch[1]))) {
+                originalHeight = heightMatch[1];
+            }
+            // viewBox 속성 추출
+            const viewBoxMatch = svgAttrsString.match(/viewBox="([^"]*)"/i);
+            if (viewBoxMatch) {
+                originalViewBox = viewBoxMatch[1];
+            }
+            // fill 속성 추출
+            const fillMatch = svgAttrsString.match(/fill="([^"]*)"/i);
+            if (fillMatch) {
+                originalFill = fillMatch[1];
+            }
+
+            // SVG 속성 이름을 React JSX 스타일(camelCase)로 변환하고 'class'를 'className'으로 변환
+            // 이 정규식은 HTML/SVG 태그 내의 속성을 대상으로 합니다.
+            // 예: `attr-name="value"`를 `attrName="value"`로 바꿉니다.
+            // 또한 `class="value"`를 `className="value"`로 바꿉니다.
+            // 이미 camelCase인 속성이 이중 처리되지 않도록 처리합니다.
+            innerSvgHtml = innerSvgHtml.replace(/<([a-zA-Z0-9]+)\s+([^>]*?)>/g, (tagMatch, tagName, attrsString) => {
+                let newAttrsString = attrsString.replace(/([a-zA-Z-]+)="([^"]*)"/g, (attrMatch, attrName, attrValue) => {
+                    // 'data-' 및 'xml:'로 시작하는 속성은 그대로 둡니다.
+                    if (attrName.startsWith('data-') || attrName.startsWith('xml:')) {
+                        return attrMatch;
+                    }
+                    // 'class' 속성은 'className'으로 변환
+                    if (attrName === 'class') {
+                        return `className="${attrValue}"`;
+                    }
+                    // 하이픈이 있는 속성을 camelCase로 변환
+                    const camelCaseAttr = attrName.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+                    return `${camelCaseAttr}="${attrValue}"`;
+                });
+                return `<${tagName} ${newAttrsString}>`;
+            });
+
+            // path 태그에 className="path" 추가 (기존 className이 있으면 보존)
+            innerSvgHtml = innerSvgHtml.replace(/<path([^>]*)\/?>/g, (match, attrs) => {
+                let newAttrs = attrs;
+                const classNameMatch = attrs.match(/className="([^"]*)"/);
+                if (classNameMatch) {
+                    // 기존 className이 있으면 'path' 추가
+                    newAttrs = attrs.replace(classNameMatch[0], `className="${classNameMatch[1]} path"`);
+                } else {
+                    // 기존 className이 없으면 새로 추가
+                    newAttrs += ` className="path"`;
+                }
+                // self-closing 태그가 올바르게 처리되도록 확인
+                if (match.endsWith('/>')) {
+                    return `<path${newAttrs}/>`;
+                }
+                return `<path${newAttrs}>`;
+            });
+
+
+            // 사용자 제공 템플릿을 기반으로 tsx 콘텐츠 생성
+            const tsxContent = `
+interface Props {
+    className?: string; // className 속성을 선택적으로 만듭니다.
+}
+
+const ${componentName} = (props: Props) => (
+    <svg
+        className={props.className}
+        xmlns="http://www.w3.org/2000/svg"
+        width="${originalWidth}"
+        height="${originalHeight}"
+        fill="${originalFill}"
+        viewBox="${originalViewBox}"
+    >
+        ${innerSvgHtml}
+    </svg>
+);
+
+export default ${componentName};
+`;
+            return {
+                fileName: `${componentName}.tsx`,
+                content: tsxContent
+            };
+        }
+
+        // 메시지 박스 표시 함수
+        function showMessage(message, type = 'info') {
+            messageBox.textContent = message;
+            messageBox.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700', 'bg-blue-100', 'text-blue-700');
+            if (type === 'error') {
+                messageBox.classList.add('bg-red-100', 'text-red-700');
+            } else if (type === 'success') {
+                messageBox.classList.add('bg-green-100', 'text-green-700');
+            } else { // info
+                messageBox.classList.add('bg-blue-100', 'text-blue-700');
+            }
+            messageBox.classList.remove('hidden');
+        }
+
+        // 메시지 박스 숨기기 함수
+        function hideMessage() {
+            messageBox.classList.add('hidden');
+        }
+
+        // 버튼 상태 업데이트 함수
+        function updateButtonStates() {
+            if (convertedFiles.length > 0) {
+                downloadAllBtn.disabled = false;
+                downloadAllBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                clearListBtn.disabled = false;
+                clearListBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                downloadAllBtn.disabled = true;
+                downloadAllBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                clearListBtn.disabled = true;
+                clearListBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // 파일 처리 함수
+        async function handleFiles(files) {
+            hideMessage();
+            if (files.length === 0) {
+                showMessage('파일을 선택하지 않았습니다.', 'info');
+                return;
+            }
+
+            for (const file of files) {
+                if (file.type !== 'image/svg+xml') {
+                    showMessage(`${file.name}은(는) SVG 파일이 아닙니다. SVG 파일만 업로드해주세요.`, 'error');
+                    continue;
+                }
+
+                // FileReader를 사용하여 파일 콘텐츠 읽기
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const svgContent = event.target.result;
+                        const { fileName: componentFileName, content: componentContent } = convertSvgToReactComponent(file.name, svgContent);
+
+                        // 변환된 파일 정보 저장
+                        const fileData = {
+                            id: Date.now() + Math.random(), // 고유 ID 생성
+                            originalFileName: file.name,
+                            componentFileName,
+                            componentContent
+                        };
+                        convertedFiles.push(fileData);
+
+                        // UI에 변환된 파일 정보 추가
+                        const fileItem = document.createElement('div');
+                        fileItem.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 shadow-sm';
+                        fileItem.setAttribute('data-id', fileData.id); // 고유 ID를 data 속성으로 저장
+                        fileItem.innerHTML = `
+                            <span class="text-gray-700 font-medium">${file.name}</span>
+                            <span class="text-blue-600 font-semibold">${componentFileName}</span>
+                            <div class="flex space-x-2">
+                                <button class="download-single-btn bg-blue-500 hover:bg-blue-600 text-white text-sm py-2 px-4 rounded-full transition-colors duration-200">
+                                    다운로드
+                                </button>
+                                <button class="delete-single-btn bg-red-500 hover:bg-red-600 text-white text-sm py-2 px-4 rounded-full transition-colors duration-200">
+                                    삭제
+                                </button>
+                            </div>
+                        `;
+                        fileList.appendChild(fileItem);
+
+                        // 개별 다운로드 버튼 이벤트 리스너 추가
+                        fileItem.querySelector('.download-single-btn').addEventListener('click', () => {
+                            const blob = new Blob([componentContent], { type: 'text/tsx' });
+                            saveAs(blob, componentFileName);
+                            showMessage(`${componentFileName}을(를) 다운로드했습니다.`, 'success');
+                        });
+
+                        // 개별 삭제 버튼 이벤트 리스너 추가
+                        fileItem.querySelector('.delete-single-btn').addEventListener('click', (event) => {
+                            const itemId = parseFloat(fileItem.getAttribute('data-id'));
+                            const indexToRemove = convertedFiles.findIndex(f => f.id === itemId);
+
+                            if (indexToRemove > -1) {
+                                convertedFiles.splice(indexToRemove, 1); // 배열에서 제거
+                                fileItem.remove(); // DOM에서 제거
+                                updateButtonStates(); // 버튼 상태 업데이트
+                                showMessage(`${file.name}이(가) 리스트에서 제거되었습니다.`, 'info');
+                            }
+                        });
+
+                        updateButtonStates(); // 버튼 상태 업데이트
+                        showMessage(`${file.name} 변환 완료!`, 'success');
+
+                    } catch (e) {
+                        console.error("SVG 변환 중 오류 발생:", e);
+                        showMessage(`${file.name} 변환 중 오류가 발생했습니다: ${e.message}`, 'error');
+                    }
+                };
+                reader.readAsText(file); // 텍스트로 읽기
+            }
+        }
+
+        // --- 이벤트 리스너 ---
+
+        // 드래그 앤 드롭 이벤트 처리
+        dropArea.addEventListener('dragover', (e) => {
+            e.preventDefault(); // 기본 동작 방지
+            dropArea.classList.add('highlight'); // 시각적 피드백
+        });
+
+        dropArea.addEventListener('dragleave', () => {
+            dropArea.classList.remove('highlight');
+        });
+
+        dropArea.addEventListener('drop', (e) => {
+            e.preventDefault(); // 기본 동작 방지
+            dropArea.classList.remove('highlight');
+            handleFiles(e.dataTransfer.files); // 드롭된 파일 처리
+        });
+
+        // 파일 입력 클릭 시 처리
+        dropArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 파일 입력 변경 시 처리
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files); // 선택된 파일 처리
+        });
+
+        // 모든 컴포넌트 일괄 다운로드 버튼 클릭 시 처리
+        downloadAllBtn.addEventListener('click', async () => {
+            if (convertedFiles.length === 0) {
+                showMessage('다운로드할 변환된 파일이 없습니다.', 'info');
+                return;
+            }
+
+            const zip = new JSZip();
+            convertedFiles.forEach(file => {
+                zip.file(file.componentFileName, file.componentContent); // zip 파일에 추가
+            });
+
+            // zip 파일 생성 및 다운로드
+            try {
+                const content = await zip.generateAsync({ type: "blob" });
+                saveAs(content, "nextjs-svg-components.zip");
+                showMessage('모든 컴포넌트가 zip 파일로 다운로드되었습니다!', 'success');
+                // 다운로드 완료 후 리스트 초기화
+                clearListBtn.click(); // 리스트 초기화 버튼 클릭 이벤트 호출
+            } catch (e) {
+                console.error("Zip 파일 생성 중 오류 발생:", e);
+                showMessage(`Zip 파일 생성 중 오류가 발생했습니다: ${e.message}`, 'error');
+            }
+        });
+
+        // 리스트 초기화 버튼 클릭 시 처리
+        clearListBtn.addEventListener('click', () => {
+            convertedFiles.length = 0; // 배열 비우기
+            fileList.innerHTML = ''; // UI 목록 비우기
+            updateButtonStates(); // 버튼 상태 업데이트
+            hideMessage(); // 메시지 숨기기
+            showMessage('변환된 파일 리스트가 초기화되었습니다.', 'info');
+        });
+
+        // 페이지 로드 시 초기 버튼 상태 설정
+        updateButtonStates();
+    </script>
+</body>
+
+</html>
